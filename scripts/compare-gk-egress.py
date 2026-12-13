@@ -58,10 +58,20 @@ def compare(file_a, file_b):
                 print('Mismatch at seq %d' % seq)
                 print('a: %s' % ra)
                 print('b: %s' % rb)
-                break
+                return False
+        elif ra or rb:
+            missing = 'b' if ra else 'a'
+            print(f'Input {missing} has no message at seq {seq}')
+            return False
+        elif buffer_a or buffer_b:
+            print(f'Cannot compare messages after a gap at seq {seq}')
+            return False
         else:
             print(f'All mq messages match upto seq={seq-1}')
-            break
+            return True
+
+    print('Comparison reached the maximum sequence limit')
+    return False
 
 
 if __name__ == "__main__":
@@ -72,4 +82,4 @@ if __name__ == "__main__":
 
     with open(args.file_a, 'r') as f:
         with open(args.file_b, 'r') as g:
-            compare(f, g)
+            raise SystemExit(0 if compare(f, g) else 1)
